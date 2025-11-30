@@ -58,3 +58,12 @@ htmlcov/
 # OS
 Thumbs.db
 .DS_Store
+
+.env
+config/credentials/
+venv/
+__pycache__/
+*.pyc
+uploads/
+logs/
+node_modules/
