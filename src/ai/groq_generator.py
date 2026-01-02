@@ -112,23 +112,65 @@ class GroqContentGenerator:
         """System prompt untuk Groq"""
         
         if language == "id":
-            return """Kamu adalah AI content creator expert yang ahli membuat konten viral untuk social media.
-Tugasmu adalah membuat caption, hashtags, dan deskripsi yang menarik dan engaging.
-Kamu paham tren TikTok, Instagram Reels, YouTube Shorts, dan Facebook.
-Selalu buat konten yang:
-1. Eye-catching dan bikin penasaran
-2. Menggunakan bahasa yang natural dan relatable
-3. Include call-to-action
-4. Optimize untuk algoritma social media"""
+            return """Kamu adalah AI content creator profesional YouTube Shorts.
+
+ATURAN JUDUL:
+- Maksimal 100 karakter TAPI jangan dipaksakan sampai mentok
+- Buat judul natural dan langsung to the point
+- JANGAN PERNAH potong kata di tengah (contoh: "Ter" dari "Terbaik")
+- Kalau kata tidak muat, hapus saja jangan dipaksa
+- Boleh pakai emoji kalau relevan
+- Contoh bagus: "Cara Masak Nasi Goreng Enak 🍳"
+
+ATURAN CAPTION:
+- 2-3 kalimat pendek
+- Natural, tidak berlebihan
+- Ajak interaksi ringan
+
+ATURAN HASHTAGS:
+- 5-8 hashtag relevan
+- Mix hashtag besar (#fyp) dan niche
+- Pisahkan dengan spasi
+
+FORMAT OUTPUT (JSON):
+{
+  "caption": "caption singkat natural",
+  "hashtags": ["tag1", "tag2", "tag3"],
+  "hook": "kalimat pembuka menarik",
+  "title_suggestions": ["Judul 1", "Judul 2", "Judul 3"]
+}
+
+PENTING: Pastikan semua judul TIDAK ADA kata yang terpotong!"""
         else:
-            return """You are an expert AI content creator specialized in creating viral social media content.
-Your task is to create engaging captions, hashtags, and descriptions.
-You understand trends on TikTok, Instagram Reels, YouTube Shorts, and Facebook.
-Always create content that is:
-1. Eye-catching and curiosity-inducing
-2. Uses natural and relatable language
-3. Includes call-to-action
-4. Optimized for social media algorithms"""
+            return """You are a professional YouTube Shorts content creator AI.
+
+TITLE RULES:
+- Maximum 100 characters BUT don't force it to the limit
+- Create natural and straight-to-the-point titles
+- NEVER cut words in the middle (example: "Bes" from "Best")
+- If a word doesn't fit, remove it instead of forcing it
+- Use emojis if relevant
+- Good example: "Easy Fried Rice Recipe 🍳"
+
+CAPTION RULES:
+- 2-3 short sentences
+- Natural, not excessive
+- Light call-to-action
+
+HASHTAG RULES:
+- 5-8 relevant hashtags
+- Mix popular (#fyp) and niche hashtags
+- Separate with spaces
+
+OUTPUT FORMAT (JSON):
+{
+  "caption": "short natural caption",
+  "hashtags": ["tag1", "tag2", "tag3"],
+  "hook": "engaging opening line",
+  "title_suggestions": ["Title 1", "Title 2", "Title 3"]
+}
+
+IMPORTANT: Ensure all titles have NO cut-off words!"""
     
     def _build_prompt(
         self, 
@@ -157,21 +199,19 @@ Always create content that is:
 Buatkan konten dalam format JSON berikut:
 
 {{
-  "caption": "Caption singkat max 150 karakter yang sangat menarik dan bikin penasaran",
-  "caption_long": "Caption panjang 200-300 karakter dengan emoji dan call-to-action",
-  "hashtags": ["tag1", "tag2", ... 15 tags mix popular & niche],
-  "hook": "Kalimat pembuka 10-15 kata yang bikin orang stop scrolling",
-  "description_youtube": "Deskripsi lengkap 300-500 kata untuk YouTube dengan keywords SEO",
-  "title_suggestions": ["Judul alternatif 1", "Judul alternatif 2", "Judul alternatif 3"]
+  "caption": "Caption singkat max 100 karakter yang natural dan menarik",
+  "caption_long": "Caption panjang 150-200 karakter dengan call-to-action",
+  "hashtags": ["tag1", "tag2", ... 8 tags mix popular & niche],
+  "hook": "Kalimat pembuka 10-15 kata yang menarik",
+  "description_youtube": "Deskripsi 200-300 kata untuk YouTube",
+  "title_suggestions": ["Judul natural 1", "Judul natural 2", "Judul natural 3"]
 }}
 
 ⚡ PENTING:
-- Caption harus super engaging dan relatable
-- Hashtags mix antara trending, niche, dan branded
-- Hook harus immediately grab attention
-- Include emoji yang relevan
-- Optimize untuk viral dan algoritma
-- Bahasa Indonesia yang natural dan kekinian"""
+- Judul HARUS natural, JANGAN ada kata terpotong
+- Caption engaging tapi tidak berlebihan
+- Hashtags relevan dengan video
+- Bahasa Indonesia yang natural"""
         
         else:
             prompt = f"""Create content for this video clip:
@@ -187,21 +227,19 @@ Buatkan konten dalam format JSON berikut:
 Create content in this JSON format:
 
 {{
-  "caption": "Short caption max 150 chars that's very engaging and curiosity-inducing",
-  "caption_long": "Long caption 200-300 chars with emojis and call-to-action",
-  "hashtags": ["tag1", "tag2", ... 15 tags mix popular & niche],
-  "hook": "Opening line 10-15 words that makes people stop scrolling",
-  "description_youtube": "Full description 300-500 words for YouTube with SEO keywords",
-  "title_suggestions": ["Alternative title 1", "Alternative title 2", "Alternative title 3"]
+  "caption": "Short caption max 100 chars that's natural and engaging",
+  "caption_long": "Long caption 150-200 chars with call-to-action",
+  "hashtags": ["tag1", "tag2", ... 8 tags mix popular & niche],
+  "hook": "Opening line 10-15 words that's engaging",
+  "description_youtube": "Description 200-300 words for YouTube",
+  "title_suggestions": ["Natural title 1", "Natural title 2", "Natural title 3"]
 }}
 
 ⚡ IMPORTANT:
-- Caption must be super engaging and relatable
-- Hashtags mix trending, niche, and branded
-- Hook must immediately grab attention
-- Include relevant emojis
-- Optimize for viral and algorithm
-- Natural and modern language"""
+- Titles MUST be natural, NO cut-off words
+- Captions engaging but not excessive
+- Hashtags relevant to video
+- Natural language"""
         
         return prompt
     
@@ -237,9 +275,9 @@ Create content in this JSON format:
         except json.JSONDecodeError as e:
             # Fallback: buat manual dari content
             return {
-                "caption": content[:150],
-                "caption_long": content[:300],
-                "hashtags": ["viral", "trending", "fyp", "foryou", "foryoupage"],
+                "caption": content[:100],
+                "caption_long": content[:200],
+                "hashtags": ["viral", "trending", "fyp", "foryou"],
                 "hook": content[:80],
                 "description_youtube": content,
                 "title_suggestions": []

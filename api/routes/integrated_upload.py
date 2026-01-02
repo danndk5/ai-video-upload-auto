@@ -7,8 +7,14 @@ import os
 import sys
 
 # ===== TAMBAHKAN INI DI SINI - PALING ATAS =====
-from dotenv import load_dotenv
-load_dotenv()
+from src.utils.file_cleanup import cleanup_after_upload
+try:
+    # Attempt to load .env if python-dotenv is available
+    from dotenv import load_dotenv  # type: ignore
+    load_dotenv()
+except Exception:
+    # python-dotenv not installed or failed to load .env; continue without failing
+    pass
 # ===============================================
 
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, BackgroundTasks
@@ -336,6 +342,13 @@ async def upload_and_publish(
         }
         
         logger.info(f"[{video_id}] Process completed: {success_count}/{len(target_platforms)} successful")
+
+        # Cleanup files after successful upload
+        try:
+            cleanup_after_upload(video_id, keep_processed=False)
+            logger.info(f"[{video_id}] Files cleanup up")
+        except Exception as e:
+            logger.warning(f"[{video_id}] Cleanup failed: {e}")
         
         return JSONResponse(content=response, status_code=200)
     
